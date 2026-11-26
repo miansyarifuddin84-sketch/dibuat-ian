@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="id"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNTkyNzQ5ODg3NzM1ODI2MTE2OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjX2FiNDYzYzNjNGEwODA1YWFfY3Vyc29yX3N3YXJtX3RhdGFfc3VyeWEuaHRtbC0yMTQifSwiZXhwIjoxNzk1NzA3ODY3LCJpYXQiOjE3OTU3MDQyNjcsImFsZyI6IlJTMjU2In0.OUslMqz8C4ws9VrU2FRfHYU0W1K_PFazA3PfQbhXaBYDD1AofJaQVbq3_cu74qV-DobB4sGdDDS6rg1VepKPyGizjVD73O1Ar2lJ38Mwpmwgn7nrcaTxm4vlJK_ULyScb6nwkUSett_rVMxGnyyxlnqTDFZ_Zw27E1b8figc50oLJs1qPhI81wsTt_pDfxppNRrtZadHrlOe9H1Z_wi1ltJdoI0gbOb7RFaUDNMm-ngvz7v53Tp2p-xLpsFEgXvP4UMkBGmShzav6x02cAUg26tN8yxRgfpcloiq0YJ28l8QdWhl7eIkPlRbDPBN34MCv0yOa0owzvQlVtsvYUAIIw","c_ab463c3c4a0805aa_cursor_swarm_tata_surya.html-214")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tata Surya — Presentasi Interaktif</title>
+  <style>
+    /* =========================================================================
+       RESET & TEMA DASAR 100% OFFLINE (TANPA FONT ATAU LIBRARY EKSTERNAL)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-deep: #070911;
+      --bg-card: rgba(13, 18, 32, 0.76);
+      --bg-card-inner: rgba(8, 12, 24, 0.72);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-active: rgba(56, 189, 248, 0.42);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-cyan: #22d3ee;
+      --accent-indigo: #818cf8;
+      --select-fill: rgba(56, 189, 248, 0.14);
+      --select-stroke: #38bdf8;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Kunci scroll saat masih berada di layar judul awal */
+    body.hero-locked {
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* Latar belakang kosmik gelap dengan cahaya radial lembut & dot-grid */
+    .cosmic-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-color: #070911;
+      background-image:
+        radial-gradient(64vw 56vh at 50% 42%, rgba(56, 189, 248, 0.09), transparent 72%),
+        radial-gradient(52vw 48vh at 25% 75%, rgba(99, 102, 241, 0.09), transparent 70%),
+        radial-gradient(45vw 42vh at 80% 20%, rgba(14, 165, 233, 0.07), transparent 68%),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+    }
+
+    /* Kanvas utama untuk 260 kursor & efek marquee drag-select */
+    #cursor-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       TOOLBAR PRESENTER POJOK KANAN ATAS (TEKAN H UNTUK SEMBUNYIKAN)
+       ========================================================================= */
+    .presenter-toolbar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(11, 15, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .presenter-toolbar.ui-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #ffffff;
+    }
+
+    .tool-btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border-color: rgba(125, 211, 252, 0.5);
+      color: #04101d;
+      font-weight: 700;
+    }
+
+    .tool-btn-primary:hover {
+      background: linear-gradient(135deg, #7dd3fc, #38bdf8);
+      color: #04101d;
+    }
+
+    /* =========================================================================
+       BAGIAN HERO (SATU KALI SCROLL -> JUDUL NAIK, ROKET & DESKRIPSI TER-BLOK)
+       ========================================================================= */
+    .hero-section {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 64px;
+    }
+
+    /* Judul Utama: Awalnya di tengah layar, meluncur pelan 1.4s ke atas saat scroll */
+    .hero-title-wrap {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 15;
+      text-align: center;
+      width: max-content;
+      max-width: 92vw;
+      pointer-events: none;
+      transition:
+        top var(--title-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1),
+        transform var(--title-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease;
+    }
+
+    .hero-title-wrap.is-header {
+      top: clamp(54px, 8.5vh, 84px);
+      transform: translate(-50%, 0%) scale(0.54);
+    }
+
+    /* Saat user scroll jauh ke bawah menuju materi, header judul ikut terangkat alami */
+    .hero-title-wrap.scrolled-away {
+      opacity: 0;
+    }
+
+    .hero-main-title {
+      font-size: clamp(2.6rem, 7.2vw, 5.6rem);
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      line-height: 1.08;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 15%, #bae6fd 65%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 12px 44px rgba(56, 189, 248, 0.24);
+      padding-left: 0.14em; /* Menyeimbangkan letter-spacing agar simetris */
+    }
+
+    /* Area panggung tengah Hero untuk Ilustrasi Roket + 2 Baris Deskripsi */
+    .hero-stage {
+      width: 100%;
+      max-width: 680px;
+      margin-top: clamp(82px, 13vh, 128px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    /* Bingkai Ilustrasi Roket yang akan di-"blok" oleh kursor */
+    .hero-illus-box {
+      position: relative;
+      width: clamp(230px, 44vw, 310px);
+      height: clamp(210px, 34vh, 270px);
+      border-radius: 22px;
+      background: rgba(13, 19, 36, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: border-color 0.5s ease, box-shadow 0.5s ease, background 0.5s ease;
+    }
+
+    .hero-illus-box.is-revealed {
+      opacity: 1;
+      border-color: rgba(56, 189, 248, 0.34);
+      background: rgba(13, 21, 40, 0.68);
+      box-shadow:
+        0 20px 55px rgba(2, 8, 23, 0.65),
+        inset 0 0 32px rgba(56, 189, 248, 0.08);
+    }
+
+    .hero-illus-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      clip-path: inset(0 100% 100% 0 round 20px);
+    }
+
+    /* Baris Deskripsi yang akan disapu ("highlight") dari kiri ke kanan */
+    .hero-desc-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .sweep-line-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 18px;
+      border-radius: 10px;
+      max-width: 92vw;
+    }
+
+    .sweep-line-text {
+      display: inline-block;
+      clip-path: inset(0 100% 0 0);
+      will-change: clip-path;
+    }
+
+    .hero-desc-1 {
+      font-size: clamp(1.05rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #e0f2fe;
+      text-align: center;
+      padding-left: 0.18em;
+    }
+
+    .hero-desc-2 {
+      font-size: clamp(0.85rem, 1.7vw, 1.05rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: #7dd3fc;
+      text-align: center;
+      padding-left: 0.22em;
+    }
+
+    /* Petunjuk Scroll Bawah */
+    @keyframes gentleBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 7px); }
+    }
+
+    .scroll-cue {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 0);
+      z-index: 20;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(13, 19, 35, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      animation: gentleBounce 2.6s ease-in-out infinite;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .scroll-cue.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       MATERI LANJUTAN KE BAWAH (3 BAGIAN DENGAN DRAG-SELECT BERTAHAP)
+       ========================================================================= */
+    .materials-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 40px 20px 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 96px;
+    }
+
+    .material-section {
+      width: 100%;
+      min-height: 62vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .material-card {
+      position: relative;
+      width: 100%;
+      border-radius: 26px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: clamp(24px, 4vw, 44px);
+      box-shadow: 0 24px 64px rgba(2, 6, 23, 0.65);
+      clip-path: inset(0 100% 100% 0 round 26px);
+      transition: border-color 0.5s ease;
+    }
+
+    .material-card.is-selected {
+      border-color: var(--border-active);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: clamp(24px, 4vw, 44px);
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    .section-illus-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 240px;
+      margin: 0 auto;
+      border-radius: 20px;
+      background: var(--bg-card-inner);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      clip-path: inset(0 100% 100% 0 round 20px);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.06);
+    }
+
+    .section-content {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #7dd3fc;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .section-title-box {
+      position: relative;
+      display: inline-block;
+      padding: 4px 10px;
+      margin-left: -10px;
+      border-radius: 10px;
+    }
+
+    .section-title-text {
+      font-size: clamp(1.35rem, 2.8vw, 1.95rem);
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+      line-height: 1.25;
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .points-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .point-row {
+      position: relative;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .point-row-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .point-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px #38bdf8;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .point-text {
+      font-size: clamp(0.92rem, 1.5vw, 1.02rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    /* Footer Presentasi */
+    .presentation-footer {
+      text-align: center;
+      padding: 24px 16px 48px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* =========================================================================
+       MODAL EDIT MATERI & PENGATURAN KECEPATAN ANIMASI
+       ========================================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 16, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      background: #0d1324;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 22px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .modal-close {
+      appearance: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(7, 10, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #38bdf8;
+    }
+
+    .form-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .speed-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .speed-presets {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .speed-pill {
+      appearance: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .speed-pill:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+
+    .speed-pill.is-active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.2);
+    }
+
+    .speed-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .speed-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .speed-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    .section-editor-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-editor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      background: rgba(8, 12, 24, 0.9);
+    }
+
+    /* Toast Notifikasi Halus */
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 70;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(13, 21, 40, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body class="hero-locked">
+  <!-- Latar Kosmik Gelap -->
+  <div class="cosmic-backdrop" aria-hidden="true"></div>
+
+  <!-- Kanvas 260 Kursor & Animasi Drag-Select ("Nge-Blok") -->
+  <canvas id="cursor-canvas"></canvas>
+
+  <!-- Toolbar Presenter Pojok Kanan Atas -->
+  <div id="presenter-toolbar" class="presenter-toolbar">
+    <button type="button" id="btn-reset" class="tool-btn" title="Ulangi dari awal (R)">
+      <span>↺ Reset (R)</span>
+    </button>
+    <button type="button" id="btn-edit" class="tool-btn" title="Ubah judul, materi &amp; kecepatan">
+      <span>✎ Edit Materi</span>
+    </button>
+    <button type="button" id="btn-download" class="tool-btn tool-btn-primary" title="Unduh file HTML mandiri 100% offline">
+      <span>↓ Download HTML</span>
+    </button>
+  </div>
+
+  <!-- Judul Utama yang awalnya berada tepat di tengah layar -->
+  <div id="hero-title-wrap" class="hero-title-wrap">
+    <h1 id="hero-title-text" class="hero-main-title">TATA SURYA</h1>
+  </div>
+
+  <!-- Bagian 0: Hero Showcase -->
+  <header id="hero-section" class="hero-section">
+    <div class="hero-stage">
+      <!-- Bingkai Ilustrasi Tengah (Roket Luar Angkasa) -->
+      <div id="hero-illus-box" class="hero-illus-box">
+        <div id="hero-illus-inner" class="hero-illus-inner"></div>
+      </div>
+
+      <!-- 2 Baris Deskripsi yang akan disapu ("highlight") kursor -->
+      <div class="hero-desc-group">
+        <div id="hero-desc1-box" class="sweep-line-box">
+          <p id="hero-desc1-text" class="sweep-line-text hero-desc-1">SISTEM PLANET &amp; BINTANG</p>
+        </div>
+        <div id="hero-desc2-box" class="sweep-line-box">
+          <p id="hero-desc2-text" class="sweep-line-text hero-desc-2">MATERI IPA KELAS VIII</p>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="scroll-cue" class="scroll-cue">
+      Scroll ke bawah untuk mulai ↓
+    </button>
+  </header>
+
+  <!-- Materi Lanjutan ke Bawah (3 Bagian) -->
+  <main id="materials-wrapper" class="materials-wrapper"></main>
+
+  <footer class="presentation-footer">
+    Tekan <strong>R</strong> untuk mengulang • Tekan <strong>H</strong> untuk menyembunyikan tombol saat layar penuh (<strong>F11</strong>)
+  </footer>
+
+  <!-- Modal Edit Materi & Kecepatan -->
+  <div id="edit-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-title">Edit Materi &amp; Kecepatan Animasi</h2>
+        <button type="button" id="btn-close-modal" class="modal-close" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Pengaturan Kecepatan Animasi -->
+        <div class="form-group">
+          <label class="form-label">Kecepatan Animasi (Tempo Drag-Select)</label>
+          <div class="speed-presets" id="speed-presets">
+            <button type="button" class="speed-pill" data-speed="0.4">Sangat Pelan (0.4x)</button>
+            <button type="button" class="speed-pill" data-speed="0.6">Santai &amp; Satisfying (0.6x)</button>
+            <button type="button" class="speed-pill" data-speed="1.0">Normal (1.0x)</button>
+          </div>
+          <div class="speed-slider-row">
+            <input type="range" id="input-speed-slider" min="0.3" max="1.2" step="0.05" value="0.6">
+            <span id="speed-value-label" class="speed-badge">0.60x</span>
+          </div>
+        </div>
+
+        <!-- Judul Utama -->
+        <div class="form-group">
+          <label class="form-label" for="input-hero-title">Judul Utama</label>
+          <input type="text" id="input-hero-title" class="form-input" maxlength="32">
+        </div>
+
+        <!-- Deskripsi Baris 1 & 2 -->
+        <div class="form-group">
+          <label class="form-label" for="input-hero-desc1">Deskripsi Baris 1</label>
+          <input type="text" id="input-hero-desc1" class="form-input" maxlength="54">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-hero-desc2">Deskripsi Baris 2</label>
+          <input type="text" id="input-hero-desc2" class="form-input" maxlength="54">
+        </div>
+
+        <!-- Ilustrasi Hero -->
+        <div class="form-group">
+          <label class="form-label" for="input-hero-icon">Ilustrasi Utama Hero</label>
+          <select id="input-hero-icon" class="form-select">
+            <option value="rocket">Roket Luar Angkasa</option>
+            <option value="sun">Matahari Bintang Induk</option>
+            <option value="saturn">Planet Saturnus</option>
+            <option value="comet">Komet &amp; Bumi</option>
+          </select>
+        </div>
+
+        <!-- Editor 3 Bagian Materi -->
+        <div class="form-group">
+          <label class="form-label">Daftar Bagian Materi (3 Bagian)</label>
+          <div id="sections-editor-container" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btn-cancel-modal" class="tool-btn">Batal</button>
+        <button type="button" id="btn-apply-modal" class="tool-btn tool-btn-primary">Terapkan &amp; Putar Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-banner" class="toast-banner"></div>
+
+  <script>
+    /* =========================================================================
+       1. TANGKAP HTML MURNI SEBELUM JAVASCRIPT MENGUBAH DOM (BEBAS BUG DOWNLOAD)
+       ========================================================================= */
+    const RAW_PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* =========================================================================
+       2. KONFIGURASI UTAMA (DISUNTIKKAN OTOMATIS SAAT DOWNLOAD HTML)
+       ========================================================================= */
+    /* CONFIG_START */
+    const APP_CONFIG = {
+  "animationSpeed": 0.6,
+  "cursorCount": 260,
+  "heroTitle": "TATA SURYA",
+  "heroDesc1": "SISTEM PLANET & BINTANG",
+  "heroDesc2": "MATERI IPA KELAS VIII",
+  "heroIcon": "rocket",
+  "sections": [
+    {
+      "badge": "BAGIAN 01",
+      "title": "Matahari Sebagai Bintang Induk",
+      "icon": "sun",
+      "points": [
+        "Matahari menyumbang lebih dari 99,8% total massa seluruh sistem Tata Surya.",
+        "Energi panas dan cahaya dihasilkan dari reaksi fusi nuklir hidrogen menjadi helium di inti.",
+        "Gaya gravitasi Matahari menjaga seluruh planet tetap berada pada lintasan orbit elipsnya."
+      ]
+    },
+    {
+      "badge": "BAGIAN 02",
+      "title": "Planet Dalam & Planet Luar",
+      "icon": "saturn",
+      "points": [
+        "Planet dalam (Merkurius, Venus, Bumi, Mars) tersusun atas batuan padat dan logam.",
+        "Planet luar (Jupiter, Saturnus, Uranus, Neptunus) merupakan raksasa gas dan es berukuran besar.",
+        "Sabuk asteroid utama berada di antara orbit Mars dan Jupiter sebagai pemisah kedua kelompok."
+      ]
+    },
+    {
+      "badge": "BAGIAN 03",
+      "title": "Asteroid, Komet & Satelit",
+      "icon": "comet",
+      "points": [
+        "Asteroid adalah benda langit berbatu sisa pembentukan Tata Surya yang mengorbit Matahari.",
+        "Komet tersusun dari es dan debu kosmik yang membentuk ekor bercahaya saat mendekati Matahari.",
+        "Satelit alami seperti Bulan mengiringi planet induknya sekaligus memengaruhi pasang surut."
+      ]
+    }
+  ]
+};
+    /* CONFIG_END */
+
+    let config = JSON.parse(JSON.stringify(APP_CONFIG));
+
+    /* =========================================================================
+       3. ASET ILUSTRASI VEKTOR SVG 100% OFFLINE (ROKET, MATAHARI, SATURNUS, KOMET)
+       ========================================================================= */
+    const SVG_ILLUSTRATIONS = {
+      rocket: `
+        <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="rkBody" x1="75" y1="30" x2="145" y2="165" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="55%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+            <linearGradient id="rkFlame" x1="110" y1="158" x2="110" y2="205" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="55%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="rkGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="110" r="88" fill="url(#rkGlow)"/>
+          <ellipse cx="110" cy="118" rx="84" ry="26" transform="rotate(-22 110 118)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <!-- Bintang latar -->
+          <path d="M42 52L44.5 58.5L51 61L44.5 63.5L42 70L39.5 63.5L33 61L39.5 58.5L42 52Z" fill="#7dd3fc"/>
+          <path d="M176 68L178 73L183 75L178 77L176 82L174 77L169 75L174 73L176 68Z" fill="#fde047"/>
+          <circle cx="56" cy="154" r="2.5" fill="#bae6fd"/>
+          <circle cx="168" cy="146" r="3" fill="#38bdf8"/>
+          <!-- Api pendorong -->
+          <path d="M96 156C96 156 102 198 110 204C118 198 124 156 124 156H96Z" fill="url(#rkFlame)"/>
+          <path d="M103 156C103 156 107 182 110 186C113 182 117 156 117 156H103Z" fill="#fef9c3"/>
+          <!-- Sirip kiri & kanan -->
+          <path d="M84 118L56 146L62 158L88 146Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M136 118L164 146L158 158L132 146Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Badan utama roket -->
+          <path d="M110 24C88 52 80 94 84 148H136C140 94 132 52 110 24Z" fill="url(#rkBody)" stroke="#e0f2fe" stroke-width="2"/>
+          <!-- Ujung kerucut atas -->
+          <path d="M110 24C100 37 94 50 91 64H129C126 50 120 37 110 24Z" fill="#38bdf8"/>
+          <!-- Nozzle bawah -->
+          <rect x="94" y="148" width="32" height="9" rx="3" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.5"/>
+          <!-- Jendela kabin -->
+          <circle cx="110" cy="96" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="110" cy="96" r="12" fill="#0284c7"/>
+          <path d="M103 90C105 87 109 86 113 87" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `,
+      sun: `
+        <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="sunCore" cx="42%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="45%" stop-color="#facc15"/>
+              <stop offset="85%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </radialGradient>
+            <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.42"/>
+              <stop offset="70%" stop-color="#f97316" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="110" cy="110" r="96" fill="url(#sunHalo)"/>
+          <circle cx="110" cy="110" r="74" stroke="#fde047" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 6"/>
+          <!-- Sinar korona -->
+          <g stroke="#facc15" stroke-width="3" stroke-linecap="round">
+            <line x1="110" y1="18" x2="110" y2="34"/>
+            <line x1="110" y1="186" x2="110" y2="202"/>
+            <line x1="18" y1="110" x2="34" y2="110"/>
+            <line x1="186" y1="110" x2="202" y2="110"/>
+            <line x1="45" y1="45" x2="57" y2="57"/>
+            <line x1="163" y1="163" x2="175" y2="175"/>
+            <line x1="175" y1="45" x2="163" y2="57"/>
+            <line x1="57" y1="163" x2="45" y2="175"/>
+          </g>
+          <!-- Bola Matahari -->
+          <circle cx="110" cy="110" r="54" fill="url(#sunCore)" stroke="#fef08a" stroke-width="2"/>
+          <!-- Lidah api prominensa -->
+          <path d="M62 86C48 76 48 62 64 64" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+          <path d="M158 132C172 142 170 156 154 152" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="94" cy="96" r="7" fill="#fef08a" fill-opacity="0.45"/>
+        </svg>
+      `,
+      saturn: `
+        <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="satBody" x1="70" y1="68" x2="150" y2="152" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="50%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#1d4ed8"/>
+            </linearGradient>
+            <linearGradient id="satRing" x1="22" y1="135" x2="198" y2="85" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="50%" stop-color="#e0f2fe"/>
+              <stop offset="100%" stop-color="#818cf8"/>
+            </linearGradient>
+          </defs>
+          <!-- Cincin belakang -->
+          <path d="M32 132C22 114 54 90 104 76C154 62 198 66 204 84" stroke="url(#satRing)" stroke-width="10" stroke-opacity="0.45" stroke-linecap="round"/>
+          <!-- Bola Planet -->
+          <circle cx="110" cy="110" r="46" fill="url(#satBody)" stroke="#bae6fd" stroke-width="2"/>
+          <path d="M68 98C94 92 126 86 152 84" stroke="#f8fafc" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/>
+          <path d="M66 116C96 110 128 104 154 100" stroke="#0f172a" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round"/>
+          <!-- Cincin depan -->
+          <path d="M204 84C212 102 178 128 126 142C74 156 28 150 22 132" stroke="url(#satRing)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M192 88C198 102 168 122 124 134C80 146 40 142 34 128" stroke="#070911" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Bulan kecil -->
+          <circle cx="174" cy="48" r="7" fill="#bae6fd"/>
+          <circle cx="48" cy="64" r="3" fill="#fde047"/>
+        </svg>
+      `,
+      comet: `
+        <svg viewBox="0 0 220 220" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cometTail" x1="68" y1="152" x2="192" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#818cf8" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="cometHead" cx="45%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </radialGradient>
+          </defs>
+          <!-- Lintasan orbit -->
+          <path d="M28 176C64 188 134 176 188 126" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <!-- Ekor komet bercahaya -->
+          <path d="M56 140L186 28L196 54L82 162Z" fill="url(#cometTail)"/>
+          <path d="M64 148L178 46" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round" stroke-opacity="0.75"/>
+          <path d="M74 156L164 78" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-opacity="0.55"/>
+          <!-- Inti Komet -->
+          <circle cx="68" cy="150" r="22" fill="url(#cometHead)" stroke="#f8fafc" stroke-width="2"/>
+          <circle cx="62" cy="144" r="6" fill="#ffffff"/>
+          <!-- Bintang kecil -->
+          <path d="M54 58L56 63L61 65L56 67L54 72L52 67L47 65L52 63L54 58Z" fill="#fde047"/>
+          <circle cx="164" cy="164" r="3.5" fill="#7dd3fc"/>
+        </svg>
+      `
+    };
+
+    /* =========================================================================
+       4. UTILITAS MATEMATIKA & EASING HALUS
+       ========================================================================= */
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function easeOutCubic(t) {
+      const c = clamp(t, 0, 1);
+      return 1 - Math.pow(1 - c, 3);
+    }
+
+    function easeInOutCubic(t) {
+      const c = clamp(t, 0, 1);
+      return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+    }
+
+    function quadBezier(p0, p1, p2, t) {
+      const mt = 1 - t;
+      return mt * mt * p0 + 2 * mt * t * p1 + t * t * p2;
+    }
+
+    /* =========================================================================
+       5. STATE & ELEMEN DOM
+       ========================================================================= */
+    const canvas = document.getElementById('cursor-canvas');
+    const ctx = canvas.getContext('2d');
+    const toolbarEl = document.getElementById('presenter-toolbar');
+    const heroTitleWrap = document.getElementById('hero-title-wrap');
+    const heroTitleText = document.getElementById('hero-title-text');
+    const heroIllusBox = document.getElementById('hero-illus-box');
+    const heroIllusInner = document.getElementById('hero-illus-inner');
+    const heroDesc1Box = document.getElementById('hero-desc1-box');
+    const heroDesc1Text = document.getElementById('hero-desc1-text');
+    const heroDesc2Box = document.getElementById('hero-desc2-box');
+    const heroDesc2Text = document.getElementById('hero-desc2-text');
+    const scrollCueEl = document.getElementById('scroll-cue');
+    const materialsWrapper = document.getElementById('materials-wrapper');
+    const toastBanner = document.getElementById('toast-banner');
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // State Hero Choreography: 'idle' | 'playing' | 'done'
+    let heroPhase = 'idle';
+    let heroElapsed = 0; // dalam detik
+    let uiHidden = false;
+    let toastTimeout = null;
+
+    // State per bagian materi (3 bagian)
+    let sectionStates = [];
+    let sectionObserver = null;
+
+    // Posisi pointer mouse asli pengguna
+    const userMouse = { x: -9999, y: -9999, active: false, lastMove: 0 };
+
+    // 260 Kursor panah warna-warni TANPA label nama
+    const CURSOR_PALETTE = [
+      '#38bdf8', '#22d3ee', '#818cf8', '#a78bfa',
+      '#34d399', '#fbbf24', '#fb7185', '#60a5fa'
+    ];
+    let cursors = [];
+
+    function showToast(msg) {
+      toastBanner.textContent = msg;
+      toastBanner.classList.add('is-visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastBanner.classList.remove('is-visible');
+      }, 2800);
+    }
+
+    /**
+     * Mengubah durasi dasar (detik) sesuai pilihan kecepatan animasi.
+     * Default 0.6x ("Santai & Satisfying") membuat durasi ~1.4x lebih pelan & tenang.
+     */
+    function getDuration(baseSeconds) {
+      const sp = clamp(Number(config.animationSpeed) || 0.6, 0.25, 1.5);
+      // Normalisasi agar 1.0x = baseSeconds, 0.6x = ~1.45x lebih santai, 0.4x = ~2.1x lebih pelan
+      const factor = 0.85 / sp;
+      return baseSeconds * clamp(factor, 0.75, 2.4);
+    }
+
+    /* =========================================================================
+       6. RENDER DOM MATERI & INISIALISASI KURSOR
+       ========================================================================= */
+    function renderContentDOM() {
+      // Set durasi transisi CSS judul hero sesuai kecepatan
+      const titleDurSec = getDuration(1.4);
+      document.documentElement.style.setProperty('--title-dur', titleDurSec.toFixed(2) + 's');
+
+      heroTitleText.textContent = config.heroTitle || 'TATA SURYA';
+      heroDesc1Text.textContent = config.heroDesc1 || 'SISTEM PLANET & BINTANG';
+      heroDesc2Text.textContent = config.heroDesc2 || 'MATERI IPA KELAS VIII';
+      heroIllusInner.innerHTML = SVG_ILLUSTRATIONS[config.heroIcon] || SVG_ILLUSTRATIONS.rocket;
+
+      // Render 3 Bagian Materi ke dalam #materials-wrapper
+      materialsWrapper.innerHTML = '';
+      sectionStates = [];
+
+      config.sections.forEach((sec, idx) => {
+        const sectionEl = document.createElement('section');
+        sectionEl.className = 'material-section';
+        sectionEl.dataset.secIndex = String(idx);
+
+        const pointsHTML = sec.points.map((pt, pIdx) => `
+          <li class="point-row" data-point-row="${pIdx}">
+            <div class="point-row-inner">
+              <span class="point-dot"></span>
+              <span class="point-text">${escapeHTML(pt)}</span>
+            </div>
+          </li>
+        `).join('');
+
+        sectionEl.innerHTML = `
+          <article class="material-card" data-card>
+            <div class="card-grid">
+              <div class="section-illus-box" data-illus-box>
+                ${SVG_ILLUSTRATIONS[sec.icon] || SVG_ILLUSTRATIONS.sun}
+              </div>
+              <div class="section-content">
+                <div class="section-badge-row">
+                  <span class="section-badge">${escapeHTML(sec.badge || ('BAGIAN 0' + (idx + 1)))}</span>
+                </div>
+                <div class="section-title-box" data-title-box>
+                  <h2 class="section-title-text">${escapeHTML(sec.title)}</h2>
+                </div>
+                <ul class="points-list">
+                  ${pointsHTML}
+                </ul>
+              </div>
+            </div>
+          </article>
+        `;
+
+        materialsWrapper.appendChild(sectionEl);
+
+        sectionStates.push({
+          index: idx,
+          el: sectionEl,
+          cardEl: sectionEl.querySelector('[data-card]'),
+          illusEl: sectionEl.querySelector('[data-illus-box]'),
+          titleBoxEl: sectionEl.querySelector('[data-title-box]'),
+          titleTextEl: sectionEl.querySelector('.section-title-text'),
+          pointRows: Array.from(sectionEl.querySelectorAll('[data-point-row]')).map(row => ({
+            boxEl: row,
+            innerEl: row.querySelector('.point-row-inner')
+          })),
+          started: false,
+          elapsed: 0,
+          completed: false
+        });
+      });
+
+      setupSectionObserver();
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setupSectionObserver() {
+      if (sectionObserver) sectionObserver.disconnect();
+
+      sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          if (heroPhase === 'idle') return; // Tunggu Hero selesai dipicu dulu
+          const idx = Number(entry.target.dataset.secIndex);
+          const st = sectionStates[idx];
+          if (st && !st.started) {
+            st.started = true;
+            st.elapsed = 0;
+          }
+        });
+      }, {
+        threshold: 0.28
+      });
+
+      sectionStates.forEach(st => sectionObserver.observe(st.el));
+    }
+
+    function initCursors() {
+      const count = config.cursorCount || 260;
+      cursors = [];
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2;
+        cursors.push({
+          id: i,
+          x: Math.random() * width,
+          y: Math.random() * height,
+          // Kecepatan melayang dikurangi 45% agar tenang & anggun
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          freqX: 0.22 + Math.random() * 0.25,
+          freqY: 0.22 + Math.random() * 0.25,
+          amp: 0.16 + Math.random() * 0.22,
+          scale: 0.86 + Math.random() * 0.24,
+          rotation: (Math.random() - 0.5) * 0.35,
+          orbitAngle: angle,
+          orbitSpeed: (0.065 + Math.random() * 0.06) * (i % 2 === 0 ? 1 : -1),
+          orbitRadiusScale: 0.86 + Math.random() * 0.34,
+          color: CURSOR_PALETTE[i % CURSOR_PALETTE.length],
+          // Titik awal saat dipanggil tugas drag-select
+          taskStartX: 0,
+          taskStartY: 0,
+          lastTaskKey: ''
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+    }
+
+    /* =========================================================================
+       7. PEMICU ONE-SCROLL HERO & RESET PRESENTASI
+       ========================================================================= */
+    function triggerHeroAnimation() {
+      if (heroPhase !== 'idle') return;
+      heroPhase = 'playing';
+      heroElapsed = 0;
+
+      // 1. Judul meluncur pelan ke atas menjadi header
+      heroTitleWrap.classList.add('is-header');
+      scrollCueEl.classList.add('is-hidden');
+    }
+
+    function resetPresentation() {
+      heroPhase = 'idle';
+      heroElapsed = 0;
+
+      // Kunci kembali viewport di Hero awal
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      document.body.classList.add('hero-locked');
+
+      heroTitleWrap.classList.remove('is-header', 'scrolled-away');
+      scrollCueEl.classList.remove('is-hidden');
+
+      heroIllusBox.classList.remove('is-revealed');
+      heroIllusBox.style.opacity = '0';
+      heroIllusInner.style.clipPath = 'inset(0 100% 100% 0 round 20px)';
+      heroDesc1Text.style.clipPath = 'inset(0 100% 0 0)';
+      heroDesc2Text.style.clipPath = 'inset(0 100% 0 0)';
+
+      // Reset semua bagian materi bawah
+      sectionStates.forEach(st => {
+        st.started = false;
+        st.elapsed = 0;
+        st.completed = false;
+        st.cardEl.classList.remove('is-selected');
+        st.cardEl.style.clipPath = 'inset(0 100% 100% 0 round 26px)';
+        st.illusEl.style.clipPath = 'inset(0 100% 100% 0 round 20px)';
+        st.titleTextEl.style.clipPath = 'inset(0 100% 0 0)';
+        st.pointRows.forEach(r => {
+          r.innerEl.style.clipPath = 'inset(0 100% 0 0)';
+        });
+      });
+
+      // Sebarkan kursor kembali secara lembut
+      cursors.forEach(c => {
+        c.lastTaskKey = '';
+        c.vx = (Math.random() - 0.5) * 0.9;
+        c.vy = (Math.random() - 0.5) * 0.9;
+      });
+    }
+
+    /* =========================================================================
+       8. GAMBAR KOTAK SELEKSI BIRU ("NGE-BLOK" MARQUEE) & SOROTAN TEKS DI CANVAS
+       ========================================================================= */
+    function drawMarqueeSelection(x0, y0, x1, y1, alpha, dashOffset, labelText) {
+      if (alpha <= 0.01) return;
+      const left = Math.min(x0, x1);
+      const top = Math.min(y0, y1);
+      const w = Math.abs(x1 - x0);
+      const h = Math.abs(y1 - y0);
+      if (w < 2 || h < 2) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Isi kotak seleksi biru lembut
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.13)';
+      ctx.fillRect(left, top, w, h);
+
+      // Bingkai putus-putus biru elektrik ("marching ants")
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = -dashOffset;
+      ctx.strokeRect(left, top, w, h);
+      ctx.setLineDash([]);
+
+      // Kotak handle kecil di 4 sudut seleksi
+      const hs = 6;
+      const corners = [
+        [left, top],
+        [left + w, top],
+        [left, top + h],
+        [left + w, top + h]
+      ];
+      corners.forEach(([cx, cy]) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - hs / 2, cy - hs / 2, hs, hs);
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(cx - hs / 2, cy - hs / 2, hs, hs);
+      });
+
+      // Label kecil di pojok kiri atas seleksi saat sedang nge-blok
+      if (labelText && w > 64) {
+        ctx.font = '600 10px -apple-system, BlinkMacSystemFont, sans-serif';
+        const padX = 7;
+        const textW = ctx.measureText(labelText).width;
+        const tagW = textW + padX * 2;
+        const tagH = 18;
+        const tagY = top - tagH - 5;
+        if (tagY > 6) {
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.92)';
+          roundRectPath(ctx, left, tagY, tagW, tagH, 5);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(labelText, left + padX, tagY + 12.5);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawTextHighlightSweep(rect, progress, alpha) {
+      if (alpha <= 0.01 || progress <= 0.005) return;
+      const w = rect.width * clamp(progress, 0, 1);
+      if (w < 2) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Latar sorotan teks biru transparan ("block highlight")
+      const grad = ctx.createLinearGradient(rect.left, rect.top, rect.left + w, rect.top);
+      grad.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+      grad.addColorStop(0.85, 'rgba(56, 189, 248, 0.26)');
+      grad.addColorStop(1, 'rgba(125, 211, 252, 0.36)');
+      ctx.fillStyle = grad;
+      roundRectPath(ctx, rect.left, rect.top, w, rect.height, 8);
+      ctx.fill();
+
+      // Garis tepi seleksi halus
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.2;
+      roundRectPath(ctx, rect.left, rect.top, w, rect.height, 8);
+      ctx.stroke();
+
+      // Garis kursor vertikal bercahaya di ujung sapuan
+      const beamX = rect.left + w;
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(beamX, rect.top + 3);
+      ctx.lineTo(beamX, rect.bottom - 3);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    /**
+     * Menggambar satu ikon kursor panah bersih TANPA label nama
+     */
+    function drawArrowCursor(c, mobileScale) {
+      const s = c.scale * mobileScale;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rotation);
+      ctx.scale(s, s);
+
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, 16.5);
+      ctx.lineTo(4.0, 12.8);
+      ctx.lineTo(7.1, 19.6);
+      ctx.lineTo(9.7, 18.4);
+      ctx.lineTo(6.6, 11.6);
+      ctx.lineTo(11.8, 11.6);
+      ctx.closePath();
+
+      ctx.fillStyle = c.color;
+      ctx.fill();
+
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = 'rgba(7, 9, 17, 0.92)';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       9. KOREOGRAFI KURSOR & LOOP ANIMASI UTAMA 60FPS
+       ========================================================================= */
+    function assignSquadTask(startIndex, count, taskKey, targetFn, tiltAngle) {
+      const endIdx = Math.min(cursors.length, startIndex + count);
+      for (let i = startIndex; i < endIdx; i++) {
+        const c = cursors[i];
+        const localIdx = i - startIndex;
+        if (c.lastTaskKey !== taskKey) {
+          c.lastTaskKey = taskKey;
+          c.taskStartX = c.x;
+          c.taskStartY = c.y;
+        }
+        const pos = targetFn(localIdx, count);
+        c.assignedTarget = pos;
+        c.assignedTilt = tiltAngle;
+      }
+    }
+
+    let lastFrameTime = performance.now();
+
+    function animateFrame(now) {
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+      const timeSec = now * 0.001;
+      const dashOffset = (now * 0.025) % 40;
+
+      if (userMouse.active && now - userMouse.lastMove > 2200) {
+        userMouse.active = false;
+      }
+
+      // Reset penugasan kursor setiap frame sebelum evaluasi fase aktif
+      for (let i = 0; i < cursors.length; i++) {
+        cursors[i].assignedTarget = null;
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      // -----------------------------------------------------------------------
+      // A. EVALUASI ANIMASI ONE-SCROLL HERO
+      // -----------------------------------------------------------------------
+      if (heroPhase === 'playing' || heroPhase === 'done') {
+        if (heroPhase === 'playing') {
+          heroElapsed += dt;
+        }
+
+        // Durasi tahapan Hero sesuai pengaturan kecepatan (default 0.6x = santai)
+        const dApproach = getDuration(0.8);  // 0.0s -> 0.8s: kursor terbang melengkung ke kiri atas ilustrasi
+        const dIllus = getDuration(1.8);     // 0.8s -> 2.6s: nge-blok ilustrasi Roket
+        const dDesc1 = getDuration(1.3);     // 2.6s -> 3.9s: sapu highlight deskripsi 1
+        const dDesc2 = getDuration(1.3);     // 3.9s -> 5.2s: sapu highlight deskripsi 2
+
+        const tApproachEnd = dApproach;
+        const tIllusEnd = tApproachEnd + dIllus;
+        const tDesc1End = tIllusEnd + dDesc1;
+        const tDesc2End = tDesc1End + dDesc2;
+
+        // Buka kunci scroll otomatis begitu seluruh rangkaian Hero rampung
+        if (heroPhase === 'playing' && heroElapsed >= tDesc2End) {
+          heroPhase = 'done';
+          document.body.classList.remove('hero-locked');
+          heroIllusBox.classList.add('is-revealed');
+        }
+
+        // Sembunyikan header judul Hero dengan halus jika halaman sudah di-scroll ke materi bawah
+        if (window.scrollY > height * 0.35) {
+          heroTitleWrap.classList.add('scrolled-away');
+        } else {
+          heroTitleWrap.classList.remove('scrolled-away');
+        }
+
+        const illusRect = heroIllusBox.getBoundingClientRect();
+
+        // Tahap 1: Kursor pemimpin terbang melengkung menuju pojok kiri atas ilustrasi
+        if (heroElapsed < tApproachEnd) {
+          const p = easeInOutCubic(heroElapsed / dApproach);
+          assignSquadTask(0, 18, 'hero-approach', (idx) => {
+            const spreadX = (idx % 6) * 4;
+            const spreadY = Math.floor(idx / 6) * 4;
+            const destX = illusRect.left + spreadX;
+            const destY = illusRect.top + spreadY;
+            const c = cursors[idx];
+            const ctrlX = (c.taskStartX + destX) * 0.5 - 65;
+            const ctrlY = Math.min(c.taskStartY, destY) - 70;
+            return {
+              x: quadBezier(c.taskStartX, ctrlX, destX, p),
+              y: quadBezier(c.taskStartY, ctrlY, destY, p),
+              direct: true
+            };
+          }, -0.2);
+        }
+
+        // Tahap 2: Nge-blok (marquee drag-select) ilustrasi Roket dari kiri atas ke kanan bawah
+        if (heroElapsed >= tApproachEnd) {
+          const rawP = clamp((heroElapsed - tApproachEnd) / dIllus, 0, 1);
+          const p = easeInOutCubic(rawP);
+
+          heroIllusBox.style.opacity = String(clamp(p * 1.6, 0, 1));
+          const rightInset = ((1 - p) * 100).toFixed(2);
+          const bottomInset = ((1 - p) * 100).toFixed(2);
+          heroIllusInner.style.clipPath = `inset(0 ${rightInset}% ${bottomInset}% 0 round 20px)`;
+
+          const dragX = lerp(illusRect.left, illusRect.right, p);
+          const dragY = lerp(illusRect.top, illusRect.bottom, p);
+
+          if (rawP < 1) {
+            drawMarqueeSelection(
+              illusRect.left, illusRect.top,
+              dragX, dragY,
+              0.95, dashOffset,
+              `Memilih Ilustrasi • ${Math.round(p * 100)}%`
+            );
+
+            assignSquadTask(0, 18, 'hero-illus-drag', (idx) => {
+              // Kursor 0 tepat di sudut kanan-bawah kotak seleksi, kursor lain mendampingi di tepi kotak
+              if (idx === 0) return { x: dragX, y: dragY, direct: true };
+              if (idx < 9) {
+                const ratio = idx / 9;
+                return {
+                  x: lerp(illusRect.left, dragX, ratio),
+                  y: dragY + Math.sin(timeSec * 4 + idx) * 3,
+                  direct: true
+                };
+              }
+              const ratio = (idx - 8) / 10;
+              return {
+                x: dragX + Math.cos(timeSec * 4 + idx) * 3,
+                y: lerp(illusRect.top, dragY, ratio),
+                direct: true
+              };
+            }, -0.25);
+          } else {
+            // Efek fade-out lembut pada kotak marquee setelah selesai terpilih
+            const fadeAfter = clamp(1 - (heroElapsed - tIllusEnd) / 0.7, 0, 1);
+            if (fadeAfter > 0.01) {
+              drawMarqueeSelection(
+                illusRect.left, illusRect.top,
+                illusRect.right, illusRect.bottom,
+                fadeAfter * 0.75, dashOffset, ''
+              );
+            }
+            heroIllusBox.classList.add('is-revealed');
+          }
+        }
+
+        // Tahap 3: Sapu ("highlight") Deskripsi Baris 1 dari kiri ke kanan
+        if (heroElapsed >= tIllusEnd) {
+          const rawP = clamp((heroElapsed - tIllusEnd) / dDesc1, 0, 1);
+          const p = easeInOutCubic(rawP);
+          heroDesc1Text.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+
+          const r1 = heroDesc1Box.getBoundingClientRect();
+          if (rawP < 1) {
+            drawTextHighlightSweep(r1, p, 0.95);
+            const sweepX = lerp(r1.left, r1.right, p);
+            assignSquadTask(18, 12, 'hero-desc1-sweep', (idx) => {
+              const t = idx / 11;
+              return {
+                x: sweepX + (idx % 3) * 4,
+                y: lerp(r1.top + 4, r1.bottom - 4, t),
+                direct: true
+              };
+            }, -0.15);
+          } else {
+            const fade1 = clamp(1 - (heroElapsed - tDesc1End) / 0.65, 0, 1);
+            if (fade1 > 0.01) drawTextHighlightSweep(r1, 1, fade1 * 0.7);
+          }
+        }
+
+        // Tahap 4: Sapu ("highlight") Deskripsi Baris 2 dari kiri ke kanan
+        if (heroElapsed >= tDesc1End) {
+          const rawP = clamp((heroElapsed - tDesc1End) / dDesc2, 0, 1);
+          const p = easeInOutCubic(rawP);
+          heroDesc2Text.style.clipPath = `inset(0 ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+
+          const r2 = heroDesc2Box.getBoundingClientRect();
+          if (rawP < 1) {
+            drawTextHighlightSweep(r2, p, 0.95);
+            const sweepX = lerp(r2.left, r2.right, p);
+            assignSquadTask(30, 12, 'hero-desc2-sweep', (idx) => {
+              const t = idx / 11;
+              return {
+                x: sweepX + (idx % 3) * 4,
+                y: lerp(r2.top + 4, r2.bottom - 4, t),
+                direct: true
+              };
+            }, -0.15);
+          } else {
+            const fade2 = clamp(1 - (heroElapsed - tDesc2End) / 0.65, 0, 1);
+            if (fade2 > 0.01) drawTextHighlightSweep(r2, 1, fade2 * 0.7);
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // B. EVALUASI ANIMASI DRAG-SELECT PADA 3 BAGIAN MATERI BAWAH
+      // -----------------------------------------------------------------------
+      const dSecApproach = getDuration(0.7); // 0.7s menghampiri kartu
+      const dSecCard = getDuration(1.5);     // 1.5s nge-blok bingkai kartu utama
+      const dSecIllus = getDuration(1.3);    // 1.3s nge-blok kotak ilustrasi
+      const dSecLine = getDuration(1.1);     // 1.1s per baris teks materi
+
+      sectionStates.forEach((st, sIdx) => {
+        if (!st.started) return;
+        st.elapsed += dt;
+
+        const cardRect = st.cardEl.getBoundingClientRect();
+        // Skip jika bagian jauh di luar layar
+        if (cardRect.bottom < -120 || cardRect.top > height + 120) return;
+
+        const squadOffset = 44 + sIdx * 36; // Skuad kursor khusus per bagian
+        const tAppEnd = dSecApproach;
+        const tCardEnd = tAppEnd + dSecCard;
+        const tIllusEnd = tCardEnd + dSecIllus;
+        const totalLines = 1 + st.pointRows.length; // 1 judul + 3 poin materi
+        const tAllEnd = tIllusEnd + totalLines * dSecLine;
+
+        if (st.elapsed >= tAllEnd) {
+          st.completed = true;
+        }
+
+        // 1. Kursor menghampiri kartu dengan gerakan melengkung halus (0.7s)
+        if (st.elapsed < tAppEnd) {
+          const p = easeInOutCubic(st.elapsed / dSecApproach);
+          assignSquadTask(squadOffset, 24, `sec-${sIdx}-approach`, (idx) => {
+            const c = cursors[squadOffset + idx];
+            const destX = cardRect.left + (idx % 6) * 5;
+            const destY = cardRect.top + Math.floor(idx / 6) * 5;
+            const ctrlX = (c.taskStartX + destX) * 0.5 - 55;
+            const ctrlY = Math.min(c.taskStartY, destY) - 60;
+            return {
+              x: quadBezier(c.taskStartX, ctrlX, destX, p),
+              y: quadBezier(c.taskStartY, ctrlY, destY, p),
+              direct: true
+            };
+          }, -0.2);
+        }
+
+        // 2. Nge-blok bingkai kartu utama (1.5s)
+        if (st.elapsed >= tAppEnd) {
+          const rawP = clamp((st.elapsed - tAppEnd) / dSecCard, 0, 1);
+          const p = easeInOutCubic(rawP);
+          const insetVal = ((1 - p) * 100).toFixed(2);
+          st.cardEl.style.clipPath = `inset(0 ${insetVal}% ${insetVal}% 0 round 26px)`;
+
+          const dragX = lerp(cardRect.left, cardRect.right, p);
+          const dragY = lerp(cardRect.top, cardRect.bottom, p);
+
+          if (rawP < 1) {
+            drawMarqueeSelection(
+              cardRect.left, cardRect.top,
+              dragX, dragY,
+              0.92, dashOffset,
+              `Memblok Kartu Materi • ${Math.round(p * 100)}%`
+            );
+            assignSquadTask(squadOffset, 24, `sec-${sIdx}-card`, (idx) => {
+              if (idx === 0) return { x: dragX, y: dragY, direct: true };
+              if (idx < 12) {
+                const r = idx / 12;
+                return { x: lerp(cardRect.left, dragX, r), y: dragY, direct: true };
+              }
+              const r = (idx - 11) / 13;
+              return { x: dragX, y: lerp(cardRect.top, dragY, r), direct: true };
+            }, -0.25);
+          } else {
+            st.cardEl.classList.add('is-selected');
+            const fadeC = clamp(1 - (st.elapsed - tCardEnd) / 0.65, 0, 1);
+            if (fadeC > 0.01) {
+              drawMarqueeSelection(
+                cardRect.left, cardRect.top,
+                cardRect.right, cardRect.bottom,
+                fadeC * 0.65, dashOffset, ''
+              );
+            }
+          }
+        }
+
+        // 3. Nge-blok kotak ilustrasi di dalam kartu (1.3s)
+        if (st.elapsed >= tCardEnd) {
+          const illusRect = st.illusEl.getBoundingClientRect();
+          const rawP = clamp((st.elapsed - tCardEnd) / dSecIllus, 0, 1);
+          const p = easeInOutCubic(rawP);
+          const insetVal = ((1 - p) * 100).toFixed(2);
+          st.illusEl.style.clipPath = `inset(0 ${insetVal}% ${insetVal}% 0 round 20px)`;
+
+          const dragX = lerp(illusRect.left, illusRect.right, p);
+          const dragY = lerp(illusRect.top, illusRect.bottom, p);
+
+          if (rawP < 1) {
+            drawMarqueeSelection(
+              illusRect.left, illusRect.top,
+              dragX, dragY,
+              0.95, dashOffset,
+              `Ilustrasi • ${Math.round(p * 100)}%`
+            );
+            assignSquadTask(squadOffset, 16, `sec-${sIdx}-illus`, (idx) => {
+              if (idx === 0) return { x: dragX, y: dragY, direct: true };
+              if (idx < 8) {
+                return { x: lerp(illusRect.left, dragX, idx / 8), y: dragY, direct: true };
+              }
+              return { x: dragX, y: lerp(illusRect.top, dragY, (idx - 7) / 9), direct: true };
+            }, -0.22);
+          } else {
+            const fadeI = clamp(1 - (st.elapsed - tIllusEnd) / 0.6, 0, 1);
+            if (fadeI > 0.01) {
+              drawMarqueeSelection(
+                illusRect.left, illusRect.top,
+                illusRect.right, illusRect.bottom,
+                fadeI * 0.65, dashOffset, ''
+              );
+            }
+          }
+        }
+
+        // 4. Menyapu highlight tiap baris teks materi secara berurutan (1.1s per baris)
+        if (st.elapsed >= tIllusEnd) {
+          const linePhaseElapsed = st.elapsed - tIllusEnd;
+
+          // Baris 0: Judul Bagian
+          const titleRawP = clamp(linePhaseElapsed / dSecLine, 0, 1);
+          const titleP = easeInOutCubic(titleRawP);
+          st.titleTextEl.style.clipPath = `inset(0 ${((1 - titleP) * 100).toFixed(2)}% 0 0)`;
+          const titleRect = st.titleBoxEl.getBoundingClientRect();
+
+          if (titleRawP < 1) {
+            drawTextHighlightSweep(titleRect, titleP, 0.92);
+            const sx = lerp(titleRect.left, titleRect.right, titleP);
+            assignSquadTask(squadOffset + 16, 14, `sec-${sIdx}-title`, (idx) => ({
+              x: sx + (idx % 3) * 3,
+              y: lerp(titleRect.top + 4, titleRect.bottom - 4, idx / 13),
+              direct: true
+            }), -0.15);
+          } else {
+            const fadeT = clamp(1 - (linePhaseElapsed - dSecLine) / 0.55, 0, 1);
+            if (fadeT > 0.01) drawTextHighlightSweep(titleRect, 1, fadeT * 0.6);
+          }
+
+          // Baris 1..3: Poin-poin materi berurutan
+          st.pointRows.forEach((rowObj, pIdx) => {
+            const rowStart = (pIdx + 1) * dSecLine;
+            if (linePhaseElapsed < rowStart) return;
+
+            const rRawP = clamp((linePhaseElapsed - rowStart) / dSecLine, 0, 1);
+            const rP = easeInOutCubic(rRawP);
+            rowObj.innerEl.style.clipPath = `inset(0 ${((1 - rP) * 100).toFixed(2)}% 0 0)`;
+
+            const rRect = rowObj.boxEl.getBoundingClientRect();
+            if (rRawP < 1) {
+              drawTextHighlightSweep(rRect, rP, 0.92);
+              const sx = lerp(rRect.left, rRect.right, rP);
+              assignSquadTask(squadOffset + 16, 14, `sec-${sIdx}-pt-${pIdx}`, (idx) => ({
+                x: sx + (idx % 3) * 3,
+                y: lerp(rRect.top + 6, rRect.bottom - 6, idx / 13),
+                direct: true
+              }), -0.15);
+            } else {
+              const fadeR = clamp(1 - (linePhaseElapsed - (rowStart + dSecLine)) / 0.55, 0, 1);
+              if (fadeR > 0.01) drawTextHighlightSweep(rRect, 1, fadeR * 0.6);
+            }
+          });
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // C. PERBARUI POSISI & GAMBAR SELURUH 260 KURSOR PANAH TANPA LABEL NAMA
+      // -----------------------------------------------------------------------
+      const mobileScale = width < 640 ? 0.78 : width < 1024 ? 0.9 : 1.0;
+      const avoidRadius = width < 640 ? 85 : 120;
+
+      for (let i = 0; i < cursors.length; i++) {
+        const c = cursors[i];
+
+        if (c.assignedTarget) {
+          // Kursor sedang menjalankan tugas koreografi (terbang melengkung / nge-blok / menyapu)
+          if (c.assignedTarget.direct) {
+            c.x = lerp(c.x, c.assignedTarget.x, clamp(22 * dt, 0.28, 0.9));
+            c.y = lerp(c.y, c.assignedTarget.y, clamp(22 * dt, 0.28, 0.9));
+          } else {
+            c.x = lerp(c.x, c.assignedTarget.x, clamp(8 * dt, 0.08, 0.35));
+            c.y = lerp(c.y, c.assignedTarget.y, clamp(8 * dt, 0.08, 0.35));
+          }
+          c.rotation = lerp(c.rotation, c.assignedTilt || -0.2, 0.2);
+        } else if (heroPhase === 'done' && window.scrollY < height * 0.45) {
+          // Setelah Hero selesai & user masih melihat panggung atas: kursor mengorbit sangat lembut
+          const theta = c.orbitAngle + timeSec * c.orbitSpeed;
+          const rx = Math.min(width * 0.43, 460) * c.orbitRadiusScale;
+          const ry = Math.min(height * 0.38, 300) * c.orbitRadiusScale;
+          const targetX = width * 0.5 + Math.cos(theta) * rx;
+          const targetY = height * 0.52 + Math.sin(theta) * ry;
+
+          c.x = lerp(c.x, targetX, clamp(2.4 * dt, 0.02, 0.14));
+          c.y = lerp(c.y, targetY, clamp(2.4 * dt, 0.02, 0.14));
+          c.rotation = lerp(c.rotation, Math.sin(theta) * 0.16, 0.08);
+        } else {
+          // Mode melayang bebas & tenang (kecepatan sudah dikurangi 45%)
+          const waveX = Math.sin(timeSec * c.freqX + c.phaseX) * c.amp;
+          const waveY = Math.cos(timeSec * c.freqY + c.phaseY) * c.amp;
+          c.vx += waveX * 0.045;
+          c.vy += waveY * 0.045;
+
+          // Menghindar lembut saat disentuh kursor asli pengguna
+          if (userMouse.active) {
+            const dx = c.x - userMouse.x;
+            const dy = c.y - userMouse.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < avoidRadius && dist > 0.1) {
+              const f = 1 - dist / avoidRadius;
+              c.vx += (dx / dist) * f * 0.85;
+              c.vy += (dy / dist) * f * 0.85;
+            }
+          }
+
+          c.vx *= 0.93;
+          c.vy *= 0.93;
+          c.x += c.vx;
+          c.y += c.vy;
+
+          const pad = 26;
+          if (c.x < -pad) c.x = width + pad;
+          if (c.x > width + pad) c.x = -pad;
+          if (c.y < -pad) c.y = height + pad;
+          if (c.y > height + pad) c.y = -pad;
+
+          const driftRot = Math.atan2(c.vy, c.vx) * 0.18;
+          c.rotation = lerp(c.rotation, driftRot, 0.06);
+        }
+
+        drawArrowCursor(c, mobileScale);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(animateFrame);
+    }
+
+    /* =========================================================================
+       10. EVENT LISTENER SCROLL, SENTUH & KEYBOARD PRESENTASI
+       ========================================================================= */
+    window.addEventListener('wheel', (e) => {
+      if (heroPhase === 'idle' && e.deltaY > 0) {
+        e.preventDefault();
+        triggerHeroAnimation();
+      }
+    }, { passive: false });
+
+    let touchStartY = 0;
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartY = e.touches[0].clientY;
+        userMouse.x = e.touches[0].clientX;
+        userMouse.y = e.touches[0].clientY;
+        userMouse.active = true;
+        userMouse.lastMove = performance.now();
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const curY = e.touches[0].clientY;
+        userMouse.x = e.touches[0].clientX;
+        userMouse.y = curY;
+        userMouse.active = true;
+        userMouse.lastMove = performance.now();
+
+        if (heroPhase === 'idle' && touchStartY - curY > 24) {
+          triggerHeroAnimation();
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      userMouse.x = e.clientX;
+      userMouse.y = e.clientY;
+      userMouse.active = true;
+      userMouse.lastMove = performance.now();
+    }, { passive: true });
+
+    scrollCueEl.addEventListener('click', () => {
+      triggerHeroAnimation();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.code === 'Space' || e.code === 'ArrowDown') {
+        if (heroPhase === 'idle') {
+          e.preventDefault();
+          triggerHeroAnimation();
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        resetPresentation();
+        showToast('Animasi diulang dari awal');
+      } else if (e.key === 'h' || e.key === 'H') {
+        uiHidden = !uiHidden;
+        toolbarEl.classList.toggle('ui-hidden', uiHidden);
+        if (uiHidden) {
+          showToast('Toolbar disembunyikan — tekan H untuk menampilkan kembali');
+        }
+      }
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /* =========================================================================
+       11. MODAL EDIT MATERI, PENGATURAN KECEPATAN & DOWNLOAD HTML MANDIRI
+       ========================================================================= */
+    const editModal = document.getElementById('edit-modal');
+    const speedSlider = document.getElementById('input-speed-slider');
+    const speedValueLabel = document.getElementById('speed-value-label');
+    const inputHeroTitle = document.getElementById('input-hero-title');
+    const inputHeroDesc1 = document.getElementById('input-hero-desc1');
+    const inputHeroDesc2 = document.getElementById('input-hero-desc2');
+    const inputHeroIcon = document.getElementById('input-hero-icon');
+    const sectionsEditorContainer = document.getElementById('sections-editor-container');
+
+    function syncSpeedButtons(val) {
+      const num = Number(val);
+      speedSlider.value = String(num);
+      speedValueLabel.textContent = num.toFixed(2) + 'x';
+      document.querySelectorAll('.speed-pill').forEach(btn => {
+        const bVal = Number(btn.dataset.speed);
+        btn.classList.toggle('is-active', Math.abs(bVal - num) < 0.03);
+      });
+    }
+
+    function openEditModal() {
+      syncSpeedButtons(config.animationSpeed || 0.6);
+      inputHeroTitle.value = config.heroTitle;
+      inputHeroDesc1.value = config.heroDesc1;
+      inputHeroDesc2.value = config.heroDesc2;
+      inputHeroIcon.value = config.heroIcon;
+
+      sectionsEditorContainer.innerHTML = '';
+      config.sections.forEach((sec, idx) => {
+        const card = document.createElement('div');
+        card.className = 'section-editor-card';
+        card.innerHTML = `
+          <div class="section-editor-head">
+            <span>${escapeHTML(sec.badge || ('BAGIAN 0' + (idx + 1)))}</span>
+            <select class="form-select" data-sec-icon="${idx}" style="width:auto; padding:5px 10px; font-size:12px;">
+              <option value="sun" ${sec.icon === 'sun' ? 'selected' : ''}>Ilustrasi: Matahari</option>
+              <option value="saturn" ${sec.icon === 'saturn' ? 'selected' : ''}>Ilustrasi: Saturnus</option>
+              <option value="comet" ${sec.icon === 'comet' ? 'selected' : ''}>Ilustrasi: Komet</option>
+              <option value="rocket" ${sec.icon === 'rocket' ? 'selected' : ''}>Ilustrasi: Roket</option>
+            </select>
+          </div>
+          <input type="text" class="form-input" data-sec-title="${idx}" value="${escapeHTML(sec.title)}" placeholder="Judul Bagian" />
+          <textarea class="form-textarea" data-sec-points="${idx}" placeholder="Satu poin materi per baris">${escapeHTML(sec.points.join('\n'))}</textarea>
+        `;
+        sectionsEditorContainer.appendChild(card);
+      });
+
+      editModal.classList.add('is-open');
+    }
+
+    function closeEditModal() {
+      editModal.classList.remove('is-open');
+    }
+
+    document.querySelectorAll('.speed-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncSpeedButtons(btn.dataset.speed);
+      });
+    });
+
+    speedSlider.addEventListener('input', (e) => {
+      syncSpeedButtons(e.target.value);
+    });
+
+    document.getElementById('btn-edit').addEventListener('click', openEditModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeEditModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeEditModal);
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      resetPresentation();
+      showToast('Presentasi diulang dari awal');
+    });
+
+    document.getElementById('btn-apply-modal').addEventListener('click', () => {
+      config.animationSpeed = clamp(parseFloat(speedSlider.value) || 0.6, 0.3, 1.2);
+      config.heroTitle = inputHeroTitle.value.trim() || 'TATA SURYA';
+      config.heroDesc1 = inputHeroDesc1.value.trim();
+      config.heroDesc2 = inputHeroDesc2.value.trim();
+      config.heroIcon = inputHeroIcon.value;
+
+      config.sections.forEach((sec, idx) => {
+        const titleEl = sectionsEditorContainer.querySelector(`[data-sec-title="${idx}"]`);
+        const iconEl = sectionsEditorContainer.querySelector(`[data-sec-icon="${idx}"]`);
+        const ptsEl = sectionsEditorContainer.querySelector(`[data-sec-points="${idx}"]`);
+        if (titleEl) sec.title = titleEl.value.trim() || sec.title;
+        if (iconEl) sec.icon = iconEl.value;
+        if (ptsEl) {
+          const lines = ptsEl.value.split('\n').map(l => l.trim()).filter(Boolean);
+          if (lines.length > 0) sec.points = lines;
+        }
+      });
+
+      closeEditModal();
+      renderContentDOM();
+      resetPresentation();
+      showToast(`Perubahan diterapkan (Kecepatan ${config.animationSpeed.toFixed(2)}x)`);
+    });
+
+    /**
+     * Membangun file HTML mandiri 100% offline dari RAW_PRISTINE_HTML tanpa bug halaman kosong
+     */
+    function buildCleanHTML() {
+      const serialized = JSON.stringify(config, null, 2);
+      const replacementBlock = `/* CONFIG_START */\n    const APP_CONFIG = ${serialized};\n    /* CONFIG_END */`;
+      return RAW_PRISTINE_HTML.replace(
+        /\/\* CONFIG_START \*\/[\s\S]*?\/\* CONFIG_END \*\//,
+        replacementBlock
+      );
+    }
+
+    document.getElementById('btn-download').addEventListener('click', () => {
+      try {
+        const cleanSource = buildCleanHTML();
+        const blob = new Blob([cleanSource], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File index.html (100% offline) berhasil diunduh!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengunduh file HTML.');
+      }
+    });
+
+    /* =========================================================================
+       12. BOOT UTAMA
+       ========================================================================= */
+    window.addEventListener('load', () => {
+      renderContentDOM();
+      initCursors();
+      resizeCanvas();
+      resetPresentation();
+      requestAnimationFrame(animateFrame);
+    });
+  </script></body></html>
